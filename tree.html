@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Family tree</title>
-<meta name="description" content="Our family tree across five generations, in three styles.">
+<title>Árbol genealógico</title>
+<meta name="description" content="Árbol genealógico de nuestra familia: cinco generaciones, en tres estilos.">
 <!-- Asks search engines not to list this page. It does not make the page private. -->
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -49,7 +49,7 @@ button:disabled{opacity:.45;cursor:default}
 </style></head><body>
 <style>
 .stage{background-color:var(--stage);color:var(--iron)}
-.yard{position:relative;padding-bottom:150px;overflow:hidden}
+.yard{position:relative;padding-bottom:225px;overflow:hidden}
 #scene{position:absolute;left:0;bottom:0;width:100%;height:330px}
 .stage header,#treebox{position:relative}
 .stage header{text-align:center;padding:30px 0 14px;overflow:hidden}
@@ -84,7 +84,7 @@ h1{font-size:clamp(42px,6.4vw,66px);margin-top:12px}
 <div class="girder"></div>
 <section class="stage">
 <div class="yard"><svg id="scene" viewBox="0 0 1400 330" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
-<header><svg id="crest" viewBox="-350 -166 700 176" aria-hidden="true"></svg><h1>Family tree</h1><div class="look" role="group" aria-label="Style of the tree"><button id="pick-bilbao" type="button" aria-pressed="false">Bilbao</button><button id="pick-medieval" type="button" aria-pressed="false">Medieval</button><button id="pick-bauhaus" type="button" aria-pressed="true">Bauhaus</button></div></header>
+<header><svg id="crest" viewBox="-350 -166 700 176" aria-hidden="true"></svg><h1 lang="es">Árbol genealógico</h1><div class="look" role="group" aria-label="Style of the tree"><button id="pick-bilbao" type="button" aria-pressed="false">Bilbao</button><button id="pick-medieval" type="button" aria-pressed="false">Medieval</button><button id="pick-bauhaus" type="button" aria-pressed="true">Bauhaus</button></div></header>
 <div id="treebox"><svg id="tree" role="group" aria-label="Descending family tree, oldest generation at the top"></svg></div></div>
 <div id="who"><div class="bar"><p id="whotext" aria-live="polite"></p>
 <span class="bar" id="whobtns" hidden><button id="clear" type="button">Show everyone</button></span><span class="bar"><button id="copy" type="button">Copy picture</button><button id="save" type="button">Save picture</button></span></div>
@@ -94,6 +94,7 @@ h1{font-size:clamp(42px,6.4vw,66px);margin-top:12px}
 <!-- THE FAMILY. To change the tree, edit this list and keep its punctuation.
      Each person needs an "id" of their own; "p1", "p2" and "partner" hold the ids of
      their parents and partner. "surname", "born", "place" and "died" may be left out.
+     "wing": "right" moves that person's own side of the family to the right margin.
      Everyone who opens the page can read all of it. -->
 <script type="application/json" id="family">
 [
@@ -103,13 +104,13 @@ h1{font-size:clamp(42px,6.4vw,66px);margin-top:12px}
 {"id": "josefelix1", "name": "Félix", "surname": "González Llorente", "p1": "juan", "p2": "jacinta", "partner": "juanita", "born": "10.07.1909", "place": "Barakaldo", "died": "10.07.?"},
 {"id": "aurelio", "name": "Aurelio", "p1": "claudina", "p2": "manuel1", "partner": "angelines"},
 {"id": "angelines", "name": "Angelines", "partner": "aurelio"},
-{"id": "manuel2", "name": "Manuel", "p1": "claudina", "p2": "manuel1", "partner": "charo"},
+{"id": "manuel2", "name": "José Manuel", "p1": "claudina", "p2": "manuel1", "partner": "charo"},
 {"id": "charo", "name": "Charo", "partner": "manuel2"},
 {"id": "miguelangel", "name": "Miguel Angel", "p1": "claudina", "p2": "manuel1", "partner": "mariateresa"},
 {"id": "mariateresa", "name": "María Teresa", "p1": "juanita", "p2": "josefelix1", "partner": "miguelangel"},
 {"id": "josefelix2", "name": "José Félix", "p1": "juanita", "p2": "josefelix1", "partner": "teresa2"},
-{"id": "fran", "name": "Fran", "p1": "thelma", "p2": "franp2", "partner": "david"},
-{"id": "david", "name": "David", "p1": "richard", "p2": "gladis", "partner": "fran"},
+{"id": "fran", "name": "Fran", "p1": "thelma", "p2": "franp2", "partner": "david", "wing": "right"},
+{"id": "david", "name": "David", "p1": "richard", "p2": "gladis", "partner": "fran", "wing": "right"},
 {"id": "eduardo", "name": "Eduardo", "p1": "aurelio", "p2": "angelines"},
 {"id": "ester", "name": "Ester", "p1": "aurelio", "p2": "angelines"},
 {"id": "iratxe", "name": "Iratxe", "p1": "manuel2", "p2": "charo"},
@@ -174,7 +175,7 @@ const parents=p=>[...new Set([p.p1,p.p2])].map(i=>people.get(i)).filter(Boolean)
 const kids=id=>list().filter(p=>p.p1===id||p.p2===id);
 const unknown=p=>/^\?*$/.test(p.name.trim());
 const mate=p=>people.get(p.partner);
-const clean=(id,d)=>{const o={id,order:Number(d.order)||0};for(const f of FIELDS)o[f]=String(d[f]??'');return o};
+const clean=(id,d)=>{const o={id,order:Number(d.order)||0};for(const f of FIELDS)o[f]=String(d[f]??'');if(d.wing==='right')o.wing='right';return o};
 /* Generations: walk every tie from person to person, with partners level, children one
    below and parents one above. Only a family whose ties disagree (someone partnered with
    a person of another generation) falls back to pushing children below their parents. */
@@ -213,13 +214,24 @@ function generations(all){
    remembered until someone's relatives change, so typing a name does not repeat the search. */
 let plan={};
 function order(gens){
-  const sig=JSON.stringify(gens.map(g=>g.map(p=>[p.id,p.p1,p.p2,p.partner])));
+  const sig=JSON.stringify(gens.map(g=>g.map(p=>[p.id,p.p1,p.p2,p.partner,p.wing])));
   if(plan.sig!==sig){
     const mean=a=>a.reduce((x,y)=>x+y,0)/a.length,ups=new Map(),dns=new Map();
     for(const p of gens.flat()){ups.set(p.id,parents(p).map(q=>q.id));dns.set(p.id,[])}
     for(const [c,ps] of ups)for(const q of ps)dns.get(q)?.push(c);
     const base=gens.map(g=>{const done=new Set(),out=[];for(const p of g){if(done.has(p.id))continue;const m=mate(p),u=m&&g.includes(m)&&!done.has(m.id)?[p.id,m.id]:[p.id];u.forEach(x=>done.add(x));out.push(u)}return out});
+    // A person marked wing:'right' takes their own side of the family to the right margin.
+    // 0 is everyone else, 1 a couple or child who joins both sides, 2 the family on the right.
+    const all=gens.flat(),right=new Set(all.filter(p=>p.wing==='right').map(p=>p.id));
+    for(let n=-1;n!==right.size;){n=right.size;for(const p of all){
+      if(right.has(p.id))for(const q of parents(p))right.add(q.id);
+      else{const ps=parents(p);if(ps.length?ps.every(q=>right.has(q.id)):right.has(p.partner))right.add(p.id)}}}
+    const rank=u=>{const k=u.map(i=>right.has(i)?2:parents(people.get(i)).some(q=>right.has(q.id))?1:0);return Math.min(...k)===Math.max(...k)?k[0]:1};
     let seed=5;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+    const tally=(units,pos)=>{const up=p=>ups.get(p).map(x=>pos.get(x));let c=0;units.forEach((us,g)=>{
+        const e=us.flat().filter(p=>ups.get(p).length).map(p=>[mean(up(p)),pos.get(p)]);
+        // A crossing among younger generations costs a little more, to keep brothers and sisters together.
+        for(let a=0;a<e.length;a++){for(let b=0;b<a;b++)if((e[a][0]-e[b][0])*(e[a][1]-e[b][1])<-1e-9)c+=1+g*.2;c+=Math.abs(e[a][0]-e[a][1])*.02}});return c};
     let best=null,low=Infinity;
     for(let t=0;t<80;t++){
       const units=base.map(us=>us.map(u=>[...u])),pos=new Map();
@@ -228,20 +240,22 @@ function order(gens){
       const at=m=>p=>m.get(p).map(x=>pos.get(x)),up=at(ups),dn=at(dns);
       const sort=(us,a,b)=>{
         const key=u=>{const per=f=>u.map(f).filter(x=>x.length).map(mean);let k=per(a);if(!k.length)k=per(b);return k.length?mean(k):mean(u.map(p=>pos.get(p)))};
-        const ks=new Map(us.map(u=>[u,key(u)]));us.sort((x,y)=>ks.get(x)-ks.get(y));
+        const ks=new Map(us.map(u=>[u,key(u)]));us.sort((x,y)=>rank(x)-rank(y)||ks.get(x)-ks.get(y));
         for(const u of us)if(u.length>1){const [x,y]=u.map(p=>up(p).length?mean(up(p)):null),mid=ks.get(u);if((x??mid)>(y??mid))u.reverse()}
         place(us)};
-      const score=()=>{let c=0;units.forEach((us,g)=>{
-        const e=us.flat().filter(p=>ups.get(p).length).map(p=>[mean(up(p)),pos.get(p)]);
-        // A crossing among younger generations costs a little more, to keep brothers and sisters together.
-        for(let a=0;a<e.length;a++){for(let b=0;b<a;b++)if((e[a][0]-e[b][0])*(e[a][1]-e[b][1])<-1e-9)c+=1+g*.2;c+=Math.abs(e[a][0]-e[a][1])*.02}});return c};
       for(let k=0;k<5;k++){
-        units.forEach(u=>sort(u,up,dn));const c=score();
+        units.forEach(u=>sort(u,up,dn));const c=tally(units,pos);
         if(c<low-1e-6){low=c;best=units.map(us=>us.map(u=>[...u]))}
-        [...units].reverse().forEach(u=>sort(u,dn,up));const d=score();
+        [...units].reverse().forEach(u=>sort(u,dn,up));const d=tally(units,pos);
         if(d<low-1e-6){low=d;best=units.map(us=>us.map(u=>[...u]))}
       }
     }
+    // Last touches: shift single couples along their row while that untangles anything.
+    const pos=new Map(),place=us=>{const f=us.flat();f.forEach((p,k)=>pos.set(p,(k+.5)/f.length))};best.forEach(place);
+    for(let again=true,n=0;again&&n<12;n++){again=false;for(const us of best)for(let a=0;a<us.length;a++)for(let b=0;b<us.length;b++){
+      if(a===b)continue;const [u]=us.splice(a,1);us.splice(b,0,u);place(us);
+      const c=us.every((v,k)=>!k||rank(us[k-1])<=rank(v))?tally(best,pos):Infinity;
+      if(c<low-1e-6){low=c;again=true}else{us.splice(b,1);us.splice(a,0,u);place(us)}}}
     plan={sig,best};
   }
   return plan.best.map(us=>us.map(u=>u.map(i=>people.get(i))));
@@ -405,17 +419,31 @@ function dressBilbao(){
   const petal=Array.from({length:9},(_,i)=>`<path transform="rotate(${-80+i*20})" d="M0 -58C-13 -74 -12 -92 0 -106C12 -92 13 -74 0 -58Z" fill="${i%2?'#d2a14a':'#8c341d'}" stroke="${I}" stroke-width="2.6"/>`).join('');
   const wing=`<path d="M150 0H338M152 -8C190 -12 196 -78 236 -70C266 -63 256 -28 234 -34C220 -39 226 -54 238 -50M196 -36C222 -8 262 -4 292 -22C318 -40 306 -62 290 -54C280 -48 286 -38 295 -42M262 -9C290 -2 318 -6 336 -22" fill="none" stroke="${I}" stroke-width="5" stroke-linecap="round"/><path d="M158 -30C172 -66 170 -96 150 -112C186 -104 194 -66 158 -30Z" fill="#264a3f" stroke="${I}" stroke-width="3"/>`;
   $('crest').innerHTML=`${wing}<g transform="scale(-1 1)">${wing}</g><path d="M-160 4V0A160 160 0 0 1 160 0V4Z" fill="${I}"/>`+ring(112,148,14,['#34515e','#7fa79b','#d9c78f'])+ring(48,112,9,['#d9c78f','#a9bfae'])+petal+ring(18,48,5,['#8c341d','#d2a14a'])+`<path d="M-18 0A18 18 0 0 1 18 0Z" fill="#f0e6cb" stroke="${I}" stroke-width="3.5"/><path d="M-166 0H166V9H-166Z" fill="${I}"/>`+[-150,-100,-50,0,50,100,150].map(x=>riv(x,4.5,2.4)).join('')+Array.from({length:15},(_,i)=>{const a=Math.PI*(i+.5)/15;return riv((154*Math.cos(a)).toFixed(1),(-154*Math.sin(a)).toFixed(1),2)}).join('');
-  // Estuary: hills, foundry sheds and chimneys, and the lattice towers of the transporter bridge.
+  // Estuary: hills, foundry sheds and chimneys on the left bank, and the lattice towers of the transporter bridge.
   const A='#7c9584',B='#6b8474',D='#5a7264';
   const tower=x=>{const half=y=>7+(y-40)*.085;let d='';for(let y=40;y<292;y+=21){const a=half(y),b=half(y+21);d+=`M${x-a} ${y}L${x+b} ${y+21}M${x+a} ${y}L${x-b} ${y+21}M${x-a} ${y}H${x+a}`}return `<path d="M${x-7} 32L${x-half(300)} 300M${x+7} 32L${x+half(300)} 300" stroke="${D}" stroke-width="5"/><path d="${d}" stroke="${D}" stroke-width="2.2" fill="none"/>`};
   let hang='';for(let x=460;x<=940;x+=24){const y=44+66*(1-((x-700)/250)**2);hang+=`M${x} ${y.toFixed(1)}V122`}
   let truss='';for(let x=440;x<960;x+=20)truss+=`M${x} 122L${x+10} 134L${x+20} 122`;
   const stack=(x,h,w)=>`<path d="M${x-w} 300L${x-w*.6} ${300-h}H${x+w*.6}L${x+w} 300ZM${x-w*.85} ${300-h}h${w*1.7}v7h${-w*1.7}Z" fill="${D}"/><path d="M${x} ${292-h}C${x-14} ${262-h} ${x+34} ${256-h} ${x+22} ${232-h}C${x+16} ${214-h} ${x+60} ${212-h} ${x+92} ${220-h}C${x+66} ${226-h} ${x+58} ${240-h} ${x+46} ${254-h}C${x+38} ${270-h} ${x+12} ${270-h} ${x+8} ${292-h}Z" fill="${A}" opacity=".8"/>`;
   const saw=(x,n)=>`<path d="M${x} 300V262${Array.from({length:n},(_,i)=>`L${x+i*38} 238L${x+(i+1)*38} 262`).join('')}V300Z" fill="${B}"/>`;
-  const house=(x,h,w=46)=>`<path d="M${x} 300V${300-h}L${x+w/2} ${276-h}L${x+w} ${300-h}V300Z" fill="${B}"/><path d="M${x+w*.24} ${312-h}h7v11h-7zM${x+w*.62} ${312-h}h7v11h-7zM${x+w*.24} ${336-h}h7v11h-7zM${x+w*.62} ${336-h}h7v11h-7z" fill="${A}"/>`;
-  $('scene').innerHTML=`<path d="M0 226Q150 130 330 196T660 210T1010 176T1400 206V330H0Z" fill="${A}" opacity=".75"/>${stack(70,150,13)}${stack(168,190,14)}${stack(300,128,12)}${saw(20,8)}${house(1040,60)}${house(1088,78,52)}${house(1142,56)}${stack(1236,142,13)}${saw(1196,5)}`+
-    `<path d="M220 300L450 34Q700 186 950 34L1180 300" fill="none" stroke="${D}" stroke-width="3.5"/><path d="${hang}" stroke="${D}" stroke-width="1.6"/><path d="M430 122H970M430 134H970" stroke="${D}" stroke-width="4"/><path d="${truss}" stroke="${D}" stroke-width="1.8" fill="none"/>${tower(450)}${tower(950)}<path d="M760 134L742 262M760 134L778 262M812 134L794 262M812 134L830 262" stroke="${D}" stroke-width="1.8"/><path d="M730 262h112v22h-112zM738 254h96v8h-96z" fill="${D}"/><path d="M744 267h12v9h-12zM764 267h12v9h-12zM784 267h12v9h-12zM804 267h12v9h-12z" fill="${A}"/>`+
-    `<path d="M0 300H1400V330H0Z" fill="${D}"/><path d="M40 311H190M260 319H420M520 311H700M780 320H960M1050 311H1190M1240 320H1370" stroke="${A}" stroke-width="2" stroke-linecap="round"/>`;
+  // Right bank: the bourgeois side of the estuary, with bay-windowed apartment houses, villas and a promenade.
+  const tall=(x,y,w=8,h=15)=>`M${x} ${y+h}V${y+w/2}A${w/2} ${w/2} 0 0 1 ${x+w} ${y+w/2}V${y+h}Z`,rail=(x,y,w)=>`M${x} ${y}h${w}M${x} ${y-4}h${w}`+Array.from({length:Math.floor(w/4)+1},(_,i)=>`M${x+i*4} ${y-4}v4`).join('');
+  const flats=(x,w,floors,cols)=>{const top=300-22-floors*25,step=w/cols,mid=Math.floor(cols/2);let win='',rails='',bay='';
+    for(let f=0;f<floors;f++)for(let c=0;c<cols;c++){const a=x+step*(c+.5),b=top+6+f*25;if(c===mid){bay+=`M${a-9} ${b-3}h18v22h-18z`;rails+=`M${a} ${b-3}v22M${a-9} ${b+6}h18`}else{win+=tall(a-4,b);rails+=rail(a-7,b+19,14)}}
+    let doors='';for(let c=0;c<cols;c++)doors+=tall(x+step*(c+.5)-5.5,281,11,19);
+    let dormers='',eyes='';for(let c=0;c<cols;c++){const a=x+step*(c+.5);dormers+=`M${a-7} ${top-3}V${top-14}L${a} ${top-21}L${a+7} ${top-14}V${top-3}Z`;eyes+=tall(a-3,top-14,6,9)}
+    return `<path d="M${x+2} ${top}L${x+9} ${top-24}H${x+w-9}L${x+w-2} ${top}Z" fill="${D}"/><path d="${dormers}" fill="${B}"/><path d="${eyes}" fill="${A}"/><path d="M${x+w*.2} ${top-24}v-10h8v10M${x+w*.74} ${top-24}v-10h8v10" fill="${D}"/><path d="M${x} ${top}H${x+w}V300H${x}Z" fill="${B}"/><path d="M${x-3} ${top-4}H${x+w+3}V${top+1}H${x-3}Z" fill="${D}"/><path d="M${x} 276H${x+w}" stroke="${D}" stroke-width="2.4"/><path d="${win}${bay}${doors}" fill="${A}"/><path d="${rails}" stroke="${D}" stroke-width="1.1" fill="none"/>`};
+  // Corner turret with a small dome.
+  const turret=(x,w,h)=>{const y=300-h;let win='';for(let b=y+8;b<268;b+=25)win+=tall(x+w/2-4,b);return `<path d="M${x} ${y}H${x+w}V300H${x}Z" fill="${B}"/><path d="M${x-3} ${y-4}H${x+w+3}V${y+1}H${x-3}Z" fill="${D}"/><path d="M${x} ${y-4}C${x-1} ${y-24} ${x+w*.32} ${y-27} ${x+w*.44} ${y-37}H${x+w*.56}C${x+w*.68} ${y-27} ${x+w+1} ${y-24} ${x+w} ${y-4}Z" fill="${D}"/><path d="M${x+w/2} ${y-36}V${y-54}" stroke="${D}" stroke-width="2.4"/><circle cx="${x+w/2}" cy="${y-45}" r="3" fill="${D}"/><path d="${win}" fill="${A}"/><path d="M${x+w} ${y}V300" stroke="${D}" stroke-width="1.3" opacity=".7"/>`};
+  // A Neguri villa: steep gables, half-timbering, tall chimneys, a glazed gallery.
+  const villa=`<path d="M1206 300V244H1290V300Z" fill="${B}"/><path d="M1212 214v-24h9v30zM1272 214v-30h9v36z" fill="${D}"/><path d="M1196 248L1214 210H1286L1300 248Z" fill="${D}"/><path d="M1206 252V240L1229 206L1252 240V252Z" fill="${B}"/><path d="M1200 247L1229 203L1258 247" fill="none" stroke="${D}" stroke-width="5"/><path d="M1229 212V244M1217 230H1241M1214 244L1229 224L1244 244" fill="none" stroke="${D}" stroke-width="2"/><path d="M1213 256h32v15h-32zM1262 256h20v13h-20z${tall(1224,276,12,24)}M1252 278h34v16h-34z" fill="${A}"/><path d="M1221 256v15M1229 256v15M1237 256v15M1272 256v13M1260 278v16M1269 278v16M1278 278v16" stroke="${D}" stroke-width="1.3"/>`;
+  const manor=`<path d="M1318 300V238H1384V300Z" fill="${B}"/><path d="M1312 240L1326 214H1376L1390 240Z" fill="${D}"/><path d="M1346 214v-20h8v20z" fill="${D}"/>${[0,1,2].map(i=>`<path d="${tall(1330+i*18,247)}${tall(1330+i*18,274,8,17)}" fill="${A}"/>`).join('')}<path d="${[0,1,2].map(i=>rail(1327+i*18,266,14)).join('')}" stroke="${D}" stroke-width="1.1"/>`+turret(1376,24,92);
+  const plane=(x,z)=>`<path d="M${x} 300V${300-34*z}" stroke="${D}" stroke-width="${3.4*z}"/><path d="M${x-15*z} ${300-36*z}a${11*z} ${11*z} 0 0 1 ${6*z} ${-18*z}a${11*z} ${11*z} 0 0 1 ${19*z} ${-1*z}a${11*z} ${11*z} 0 0 1 ${6*z} ${18*z}a${8*z} ${8*z} 0 0 1 ${-14*z} ${4*z}a${9*z} ${9*z} 0 0 1 ${-17*z} ${-3*z}Z" fill="${D}" opacity=".9"/>`;
+  const lamp=x=>`<path d="M${x} 300V262M${x-7} 268Q${x-7} 262 ${x} 262T${x+7} 268" fill="none" stroke="${D}" stroke-width="2"/><circle cx="${x-7}" cy="271" r="3.2" fill="${A}" stroke="${D}" stroke-width="1.2"/><circle cx="${x+7}" cy="271" r="3.2" fill="${A}" stroke="${D}" stroke-width="1.2"/>`;
+  const bank=flats(1012,76,5,4)+turret(990,24,170)+flats(1090,94,4,5)+villa+manor+plane(1196,.8)+plane(1305,1)+[1088,1186,1300].map(lamp).join('');
+  $('scene').innerHTML=`<path d="M0 226Q150 130 330 196T660 210T1010 176T1400 206V330H0Z" fill="${A}" opacity=".75"/>${stack(70,150,13)}${stack(168,190,14)}${stack(300,128,12)}${saw(20,8)}`+
+    `<path d="M220 300L450 34Q700 186 950 34L1180 300" fill="none" stroke="${D}" stroke-width="3.5"/><path d="${hang}" stroke="${D}" stroke-width="1.6"/><path d="M430 122H970M430 134H970" stroke="${D}" stroke-width="4"/><path d="${truss}" stroke="${D}" stroke-width="1.8" fill="none"/>${bank}${tower(450)}${tower(950)}<path d="M760 134L742 262M760 134L778 262M812 134L794 262M812 134L830 262" stroke="${D}" stroke-width="1.8"/><path d="M730 262h112v22h-112zM738 254h96v8h-96z" fill="${D}"/><path d="M744 267h12v9h-12zM764 267h12v9h-12zM784 267h12v9h-12zM804 267h12v9h-12z" fill="${A}"/>`+
+    `<path d="M0 300H1400V330H0Z" fill="${D}"/><path d="M0 296H424V306H0Z" fill="${B}"/><path d="M60 296v-9h7v9M150 296v-9h7v9M240 296v-9h7v9M330 296v-9h7v9" fill="${B}"/><path d="M976 298H1400V309H976Z" fill="${A}"/><path d="M976 298H1400M976 286H1400M976 309H1400" stroke="${D}" stroke-width="2.4"/><path d="${Array.from({length:61},(_,i)=>`M${979+i*7} 286v12`).join('')}" stroke="${D}" stroke-width="2"/><path d="M40 314H190M260 321H420M520 311H700M780 320H960M1050 317H1190M1240 322H1370" stroke="${A}" stroke-width="2" stroke-linecap="round"/>`;
 }
 /* Ornament of the mural: a carved-chest border, a round stele with a lauburu, and medieval Bilbao with a farmhouse at the foot of the wall. */
 function dressMedieval(){
@@ -488,7 +516,7 @@ async function poster(){
   const pic=(el,w,h,box)=>{const c=el.cloneNode(true);c.removeAttribute('class');c.setAttribute('xmlns',NS);c.setAttribute('width',w);c.setAttribute('height',h);if(box)c.setAttribute('viewBox',box);c.querySelectorAll('text').forEach(t=>t.remove());return load('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(c)))};
   const bg=el=>load(el.style.backgroundImage.replace(/^url\("|"\)$/g,''));
   const texts=[...$('tree').querySelectorAll('text')].map(t=>{const a=k=>t.getAttribute(k);return {t:t.textContent,x:+a('x'),y:+a('y'),fill:a('fill'),stroke:a('stroke'),sw:+a('stroke-width'),turn:(t.dataset.turn||'').split(' ').map(Number),font:`${a('font-style')||'normal'} ${a('font-weight')||400} ${a('font-size')}px ${(a('font-family')||$('tree').getAttribute('font-family')).split(',').map(f=>/^(serif|sans-serif)$/.test(f)?f:`"${f}"`).join(',')}`}});
-  const title=`${hs.fontWeight} ${size}px ${hs.fontFamily}`,band=44,ty=band+30+176+(old?74:72),treeY=ty+52,sk=Math.max(1,W/1400),yard=treeY+H+(old?225:LOOK==='bauhaus'?190:150),total=yard+band,girder=document.querySelector('.girder');
+  const title=`${hs.fontWeight} ${size}px ${hs.fontFamily}`,band=44,ty=band+30+176+(old?74:72),treeY=ty+52,sk=Math.max(1,W/1400),yard=treeY+H+(old?225:LOOK==='bauhaus'?190:235),total=yard+band,girder=document.querySelector('.girder');
   await Promise.all([title,...new Set(texts.map(t=>t.font))].map(f=>document.fonts.load(f).catch(()=>{})));
   const [grain,beam,crest,scene,tree]=await Promise.all([bg(document.querySelector('.stage')),Promise.all([...document.querySelectorAll('.girder')].map(bg)),pic($('crest'),740,190,'-370 -166 740 190'),pic($('scene'),1400*sk,330*sk),pic($('tree'),W,H)]);
   const k=document.createElement('canvas'),z=Math.min(2,4000/Math.max(W,total));k.width=Math.round(W*z);k.height=Math.round(total*z);
@@ -520,7 +548,7 @@ $('copy').onclick=async()=>{
 $('shut').onclick=()=>{$('shot').hidden=true};
 $('save').onclick=async()=>{
   const b=$('save');b.disabled=true;b.textContent='Saving…';
-  try{const a=document.createElement('a');a.href=URL.createObjectURL(await poster());a.download=`family-tree-${LOOK}.png`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);b.textContent='Save picture'}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(await poster());a.download=`arbol-genealogico-${LOOK}.png`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);b.textContent='Save picture'}
   catch{b.textContent='Could not save';setTimeout(()=>{b.textContent='Save picture'},2500)}
   b.disabled=false;
 };
